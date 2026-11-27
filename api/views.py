@@ -86,6 +86,8 @@ def download_song(link_data, filename):
     ydl_opts = {
         "format": "bestaudio/best",
         "outtmpl": output_path,
+        "cookiesfrombrowser": ("chrome",),
+        "remote_components": ["ejs:github"],
 
         "postprocessors": [{
             "key": "FFmpegExtractAudio",
@@ -153,6 +155,14 @@ def get_better_result_yt_dlp(search_query):
 def handlling_song(fileid):
     data_list = [fileid]
 
+    data_hash_list = []
+    if data_list[0] in data_hash_list:
+        print("duplicate")
+        return 'veliya poda venna'
+    else:
+        data_hash_list.append(data_list[0])
+    
+
     Songs_data_details = handle_user_request().get_song_data_from_db(data_list)
     search_query = f"{str(Songs_data_details[0]['track_name'])} {str(Songs_data_details[0]['artist_names'])} lyrics song"
     search_query = clean_text(search_query)
@@ -166,7 +176,6 @@ def handlling_song(fileid):
             print("ok no problem")
         else:
             linkdata = get_better_result_yt_dlp(search_query)
-
             path = download_song(linkdata, search_query)+".mp3"
             
     else:
@@ -175,8 +184,10 @@ def handlling_song(fileid):
             print("ok no problem")
         else:
             drive.download_file(files[0]['id'],path)
+    data_hash_list.remove(data_list[0])
     return path
         
+
 @csrf_exempt
 def prepar_song_befor(request):
     if request.method != "POST":
@@ -188,17 +199,11 @@ def prepar_song_befor(request):
     try:
         data = json.loads(request.body)
 
-        track_hash = data.get("track_hash")
-        current_time = data.get("currentTime")
-        duration = data.get("duration")
-        percentage = data.get("percentage")
+        hashdata = data.get("data")
 
-        print("track_hash:", track_hash)
-        print("current_time:", current_time)
-        print("duration:", duration)
-        print("percentage:", percentage)
+        print("percentage:", hashdata)
 
-        # handlling_song(...)  # use your data here
+        handlling_song(hashdata)
 
         return JsonResponse({"success": True}, status=200)
 
@@ -211,6 +216,9 @@ def prepar_song_befor(request):
 
 def stream_audio(request, fileid):
     path = handlling_song(fileid)
+
+    if path == 'veliya poda venna':
+        return 'error yaar'
 
     file_size = os.path.getsize(path)
 

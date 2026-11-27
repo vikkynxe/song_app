@@ -235,7 +235,7 @@ export const PlayerProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     } else {
       nextIndex = (currentIndex + 1) % playlist.length;
     }
-    return playlist.length;
+    return playlist[nextIndex]["track_hash"];
   };
 
   const playNext = () => {

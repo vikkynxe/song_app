@@ -83,9 +83,6 @@ export const BottomPlayer: React.FC = () => {
       fetch('http://localhost:8000/api/prepar_song_befor/', {
         method: 'POST',
         body: JSON.stringify({
-          track_hash: currentSong.track_hash,
-          currentTime,
-          duration,
           data,
         }),
       })
